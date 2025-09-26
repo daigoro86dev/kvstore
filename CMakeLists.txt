@@ -8,4 +8,5 @@ include_directories(include)
 add_executable(kvstore
     src/main.cpp
     src/KeyValueStore.cpp
+    src/Server.cpp
 )
