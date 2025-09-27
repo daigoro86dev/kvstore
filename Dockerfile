@@ -1,31 +1,19 @@
-# ===============================
-# Stage 1: Build
-# ===============================
-FROM ubuntu:22.04 AS builder
-
-# Install build dependencies (no nlohmann-json3-dev needed)
-RUN apt-get update && apt-get install -y \
-    cmake \
-    g++ \
-    make \
-    git \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-
-# Copy source code
-COPY . .
-
-# Build project (FetchContent will download nlohmann/json automatically)
-RUN mkdir build && cd build && cmake .. && cmake --build .
-
-# ===============================
-# Stage 2: Runtime
-# ===============================
 FROM ubuntu:22.04
 
-# Copy the compiled binary only
-COPY --from=builder /app/build/json-cli /usr/local/bin/json-cli
+# Install build tools
+RUN apt-get update && \
+    apt-get install -y cmake g++ make && \
+    rm -rf /var/lib/apt/lists/*
 
-# Default entrypoint so container runs like a CLI tool
-ENTRYPOINT ["json-cli"]
+# Copy source into container
+WORKDIR /app
+COPY . .
+
+# Build
+RUN mkdir build && cd build && cmake .. && cmake --build .
+
+# Expose default port
+EXPOSE 6379
+
+# Default entrypoint
+CMD ["./build/kvstore"]

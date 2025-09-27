@@ -9,4 +9,5 @@ add_executable(kvstore
     src/main.cpp
     src/KeyValueStore.cpp
     src/Server.cpp
+    src/RESP.cpp
 )
